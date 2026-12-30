@@ -86,6 +86,9 @@ func New(kind Kind, version string, caller api.Caller, log *slog.Logger) (Server
 				return caller.Call(ctx, m, u.Token, input, u.Personal)
 			}}.handle)
 		}
+		if level >= taskLevel {
+			addTasks(s, kind)
+		}
 		servers[level] = s
 	}
 	return servers, nil

@@ -15,6 +15,7 @@ go test -race -run TestConnectAndUse ./cmd/server  # 1つだけ試す
 ## コードの場所
 
 - `internal/tools/table.go`: 道具の一覧、任せる範囲、AIへの説明。画面に操作を足したら、ここにも足す。
+- `internal/tools/prompts.go`: 特集作りのように、いくつもの道具を使う仕事の頼み方。
 - `internal/tools/tools.go`: 道具の組み立てと、呼び出しの記録。
 - `internal/api`: APIの呼び出し（`api.go`）、入力の形（`schema.go`）、個人情報を隠すこと（`mask.go`）。`api.binpb` は `make generate` が作る。
 - `internal/oauth`: ログイン、許可の画面、AIに渡す値。

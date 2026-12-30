@@ -1,11 +1,14 @@
 package tools
 
 import (
+	"context"
 	"encoding/json"
 	"log/slog"
+	"regexp"
 	"strings"
 	"testing"
 
+	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"google.golang.org/protobuf/reflect/protoreflect"
 	"google.golang.org/protobuf/types/descriptorpb"
 
@@ -17,6 +20,8 @@ import (
 var unused = map[string]string{
 	"購入画面で、お客さまが使う": `
 		catalog.CatalogService/SearchProducts catalog.CatalogService/GetPublicProduct
+		catalog.FeatureService/ListPublicFeatures catalog.FeatureService/GetPublicFeature
+		search.SearchService/ListRelatedProducts search.SearchService/ListRecommendedProducts
 		order.OrderService/GetCart order.OrderService/SetCartItem order.OrderService/PlaceOrder order.OrderService/ResumeOrder
 		order.OrderService/GetOrder order.OrderService/ListOrders order.OrderService/CancelSellerOrder order.OrderService/RequestReturn
 		promotion.PromotionService/ListAvailableCoupons promotion.PromotionService/GetPoints promotion.PromotionService/ListPointEntries
@@ -34,8 +39,8 @@ var unused = map[string]string{
 
 // skipped は、サービスごと道具にしないもの。
 var skipped = map[protoreflect.FullName]bool{
-	"nakamise.customer.v1.CustomerService": true, "nakamise.search.v1.SearchService": true, // 購入画面
-	"nakamise.identity.v1.LoginService": true, "nakamise.identity.v1.ContactService": true, // 画面のサーバーとサービス
+	"nakamise.customer.v1.CustomerService": true,                                              // 購入画面
+	"nakamise.identity.v1.LoginService":    true, "nakamise.identity.v1.ContactService": true, // 画面のサーバーとサービス
 	"nakamise.sample.v1.ReservationService": true, "nakamise.sample.v1.ActivityService": true, // 見本
 }
 
@@ -133,5 +138,52 @@ func TestSchema(t *testing.T) {
 		if !strings.Contains(string(b), want) {
 			t.Errorf("%s がありません: %s", want, b)
 		}
+	}
+}
+
+// 仕事の頼み方に書いた道具は、その人が使えるものだけにする。
+func TestTasksUseKnownTools(t *testing.T) {
+	servers, err := New(Admin, "test", api.Caller{}, slog.New(slog.DiscardHandler))
+	if err != nil {
+		t.Fatal(err)
+	}
+	connect := func(level Level) *mcp.ClientSession {
+		client, server := mcp.NewInMemoryTransports()
+		if _, err := servers[level].Connect(t.Context(), server, nil); err != nil {
+			t.Fatal(err)
+		}
+		s, err := mcp.NewClient(&mcp.Implementation{Name: "test", Version: "1"}, nil).Connect(context.Background(), client, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { _ = s.Close() })
+		return s
+	}
+	s := connect(taskLevel)
+	known := map[string]bool{}
+	for tool, err := range s.Tools(t.Context(), nil) {
+		if err != nil {
+			t.Fatal(err)
+		}
+		known[tool.Name] = true
+	}
+	tool := regexp.MustCompile(`\b(whoami|(list|get|create|update|publish|unpublish|search|batch)_[a-z_]+)\b`)
+	for _, task := range tasks[Admin] {
+		res, err := s.GetPrompt(t.Context(), &mcp.GetPromptParams{Name: task.name, Arguments: map[string]string{task.argument: "母の日"}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		text := res.Messages[0].Content.(*mcp.TextContent).Text
+		if !strings.Contains(text, "希望: 母の日") {
+			t.Errorf("%s に希望が入りません", task.name)
+		}
+		for _, name := range tool.FindAllString(text, -1) {
+			if !known[name] {
+				t.Errorf("%s: %s は使えない道具です", task.name, name)
+			}
+		}
+	}
+	if res, err := connect(Read).ListPrompts(t.Context(), nil); err == nil && len(res.Prompts) > 0 {
+		t.Error("見るだけのAIに、変更する仕事が出ています")
 	}
 }
