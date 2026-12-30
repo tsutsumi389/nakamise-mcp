@@ -5,7 +5,7 @@ go 1.27.0
 require (
 	connectrpc.com/connect v1.21.1
 	github.com/modelcontextprotocol/go-sdk v1.9.1
-	github.com/tsutsumi389/nakamise-contracts v0.0.0-20261230080002-17425ad58449
+	github.com/tsutsumi389/nakamise-contracts v0.0.0-20261230231239-fa6db43f2bd2
 	github.com/tsutsumi389/nakamise-service-kit v0.0.0-20261230080034-64c3fe1457e6
 	go.opentelemetry.io/otel v1.48.0
 	google.golang.org/protobuf v1.36.12

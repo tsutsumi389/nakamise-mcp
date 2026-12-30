@@ -113,6 +113,16 @@ var catalog = map[Kind][]entry{
 		{"catalog.CatalogService/StopProduct", Write, "商品の販売を止める", ""},
 		{"catalog.CatalogService/ReleaseProduct", Write, "止めた商品を下書きに戻す", ""},
 
+		{"search.SearchService/SearchProducts", Read, "全店舗の商品を探す", "お客さまに見えている商品だけを返します。特集に入れる商品は、ここで選びます。"},
+		{"search.SearchService/BatchGetProducts", Read, "商品の価格と在庫をまとめて確かめる", ""},
+		{"catalog.FeatureService/ListFeatures", Read, "特集の一覧", ""},
+		{"catalog.FeatureService/GetFeature", Read, "特集の内容", ""},
+		{"catalog.FeatureService/CreateFeature", Write, "特集を下書きで作る", "商品は、先に search_products で探します。"},
+		{"catalog.FeatureService/UpdateFeature", Write, "特集を変える", replaces},
+		{"catalog.FeatureService/PublishFeature", Write, "特集を公開する", ""},
+		{"catalog.FeatureService/UnpublishFeature", Write, "特集の公開をやめる", ""},
+		{"catalog.FeatureService/DeleteFeature", Critical, "特集の下書きを消す", ""},
+
 		{"order.OrderService/SearchOrders", Read, "注文を探す", personal},
 		{"order.OrderService/InspectOrder", Read, "注文の内容", personal},
 		{"order.OrderService/CancelShopOrder", Critical, "店舗の分を取り消して返金する", ""},
@@ -155,7 +165,8 @@ var instructions = map[Kind]string{
 はじめに list_my_shops で shop_id を調べます。
 毎日の仕事は、注文（list_shop_orders の SELLER_ORDER_STATUS_CONFIRMED）、返品（list_shop_returns の RETURN_STATUS_REQUESTED）、問い合わせ（list_threads の unread_only）を順に見ます。`,
 	Admin: `nakamise（複数の店舗が売るモール）の運営の仕事を行います。使う人の役割でできないことは PERMISSION_DENIED になります。
-毎日の仕事は、出店の申込（list_shops の SHOP_STATUS_APPLIED）、商品の審査（list_products_for_review）、相談（list_threads の THREAD_STATUS_ESCALATED）、通報（list_reports）、支払い（list_settlements の SETTLEMENT_STATUS_CLOSED と SETTLEMENT_STATUS_FAILED）、お金の記録の違い（list_discrepancies）を順に見ます。`,
+毎日の仕事は、出店の申込（list_shops の SHOP_STATUS_APPLIED）、商品の審査（list_products_for_review）、相談（list_threads の THREAD_STATUS_ESCALATED）、通報（list_reports）、支払い（list_settlements の SETTLEMENT_STATUS_CLOSED と SETTLEMENT_STATUS_FAILED）、お金の記録の違い（list_discrepancies）を順に見ます。
+特集（お客さまに見せる、商品を選んで紹介するページ）を頼まれたら、list_features でいまの特集を確かめ、search_products で商品を選び、create_feature で下書きを作り、publish_feature で公開します。公開中の特集では、products の visible が false の商品と、batch_get_products の in_stock が false の商品を入れ替えます。`,
 }
 
 const commonInstructions = `
