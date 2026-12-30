@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{.Title}} | nakamise</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main>
+  <p class="logo">nakamise</p>
+  <h1>{{.Title}}</h1>
+  {{- with .Message}}<p>{{.}}</p>{{end}}
+  {{- with .URL}}<p><code>{{.}}</code></p>{{end}}
+  {{- if .Flow}}
+  <dl>
+    <div><dt>つなぐAI</dt><dd>{{or .Client "名前のないAI"}}<small>{{if .Local}}この端末で動いているアプリ（{{.Host}}）{{else}}{{.Host}}{{end}}</small></dd></div>
+    <div><dt>使う人</dt><dd>{{.Viewer.GetName}}<small>{{.Viewer.GetEmail}}</small></dd></div>
+  </dl>
+  <p class="warn">{{if .Local}}この端末で、自分でAIのアプリからつないだときだけ許可してください。{{else}}{{.Host}} に心当たりがないときは、許可しないでください。{{end}}名前はAIの側が名乗ったものです。</p>
+  <form method="post" action="/consent">
+    <input type="hidden" name="flow" value="{{.Flow}}">
+    <fieldset>
+      <legend>任せる範囲</legend>
+      {{- range .Levels}}
+      <label><input type="radio" name="level" value="{{.Value}}"{{if .Checked}} checked{{end}}><span>{{.Name}}<small>{{.Note}}</small></span></label>
+      {{- end}}
+    </fieldset>
+    {{- if .Personal}}
+    <fieldset>
+      <legend>お客さまの個人情報</legend>
+      <label><input type="checkbox" name="personal" value="1"><span>届け先と、名入れなどの文もAIに見せる<small>見せないときは、名前、住所、電話番号、入力された文を隠します。問い合わせとレビューの文は、隠さずにAIに渡ります。</small></span></label>
+    </fieldset>
+    {{- end}}
+    <p class="sub">{{if .Admin}}あなたの役割{{else}}あなたの店舗{{end}}でできることだけを行います。画面で「すべての端末からログアウト」を押すと、AIも使えなくなります。</p>
+    <div class="buttons">
+      <button name="answer" value="allow" class="main">許可してつなぐ</button>
+      <button name="answer" value="deny">許可しない</button>
+    </div>
+  </form>
+  {{- end}}
+</main>
+</body>
+</html>
