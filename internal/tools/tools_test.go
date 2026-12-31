@@ -20,6 +20,7 @@ import (
 var unused = map[string]string{
 	"購入画面で、お客さまが使う": `
 		catalog.CatalogService/SearchProducts catalog.CatalogService/GetPublicProduct
+		analytics.ExperimentService/RecordExperiment
 		catalog.FeatureService/ListPublicFeatures catalog.FeatureService/GetPublicFeature
 		search.SearchService/ListRelatedProducts search.SearchService/ListRecommendedProducts
 		order.OrderService/GetCart order.OrderService/SetCartItem order.OrderService/PlaceOrder order.OrderService/ResumeOrder

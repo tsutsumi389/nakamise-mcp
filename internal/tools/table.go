@@ -144,6 +144,12 @@ var catalog = map[Kind][]entry{
 
 		{"analytics.AnalyticsService/GetMallReport", Read, "モール全体の売上の集計", ""},
 		{"analytics.AnalyticsService/ListProductRanking", Read, "全店舗の売れ筋", ""},
+		{"analytics.ExperimentService/ListExperimentTargets", Read, "A/Bテストで比べられる場所と、いまの見せ方", ""},
+		{"analytics.ExperimentService/ListExperiments", Read, "A/Bテストの一覧", ""},
+		{"analytics.ExperimentService/GetExperiment", Read, "A/Bテストの内容と結果", ""},
+		{"analytics.ExperimentService/StartExperiment", Write, "A/Bテストを始める", "お客さまの画面が変わります。何を確かめるかを hypothesis に書きます。"},
+		{"analytics.ExperimentService/FinishExperiment", Critical, "A/Bテストを終えて、採るほうを決める", ""},
+		{"analytics.ExperimentService/ChooseVariant", Write, "全員に見せるほうを変える", ""},
 		{"settlement.SettlementService/ListSettlements", Read, "支払明細の一覧", ""},
 		{"settlement.SettlementService/GetSettlement", Read, "支払明細の内容", ""},
 		{"settlement.SettlementService/CloseSettlements", Critical, "売上をいま締める", ""},
@@ -166,7 +172,8 @@ var instructions = map[Kind]string{
 毎日の仕事は、注文（list_shop_orders の SELLER_ORDER_STATUS_CONFIRMED）、返品（list_shop_returns の RETURN_STATUS_REQUESTED）、問い合わせ（list_threads の unread_only）を順に見ます。`,
 	Admin: `nakamise（複数の店舗が売るモール）の運営の仕事を行います。使う人の役割でできないことは PERMISSION_DENIED になります。
 毎日の仕事は、出店の申込（list_shops の SHOP_STATUS_APPLIED）、商品の審査（list_products_for_review）、相談（list_threads の THREAD_STATUS_ESCALATED）、通報（list_reports）、支払い（list_settlements の SETTLEMENT_STATUS_CLOSED と SETTLEMENT_STATUS_FAILED）、お金の記録の違い（list_discrepancies）を順に見ます。
-特集（お客さまに見せる、商品を選んで紹介するページ）を頼まれたら、list_features でいまの特集を確かめ、search_products で商品を選び、create_feature で下書きを作り、publish_feature で公開します。公開中の特集では、products の visible が false の商品と、batch_get_products の in_stock が false の商品を入れ替えます。`,
+特集（お客さまに見せる、商品を選んで紹介するページ）を頼まれたら、list_features でいまの特集を確かめ、search_products で商品を選び、create_feature で下書きを作り、publish_feature で公開します。公開中の特集では、products の visible が false の商品と、batch_get_products の in_stock が false の商品を入れ替えます。
+A/Bテストの結果は、verdict で判断します。EXPERIMENT_VERDICT_IN_PROGRESS のうちは、差があっても、どちらがよいとは伝えません。NO_DIFFERENCE は「差がない」ではなく「差が見つからない」と伝えます。`,
 }
 
 const commonInstructions = `
