@@ -53,6 +53,10 @@ var catalog = map[Kind][]entry{
 		{"catalog.CatalogService/SubmitProduct", Write, "商品を審査に出す", ""},
 		{"catalog.CatalogService/UnpublishProduct", Write, "商品を下書きに戻す", ""},
 		{"catalog.CatalogService/ArchiveProduct", Critical, "商品の販売を終える", ""},
+		{"catalog.ImageTestService/ListImageTests", Read, "写真のA/Bテストの一覧", ""},
+		{"analytics.ExperimentService/GetImageTestResult", Read, "写真のA/Bテストの結果", "判定が出るのは、期間が過ぎてからです。途中の差で決めないでください。"},
+		{"catalog.ImageTestService/StartImageTest", Write, "写真のA/Bテストを始める", "お客さまの画面が変わります。写真は、その商品のものだけを使います。"},
+		{"catalog.ImageTestService/FinishImageTest", Critical, "写真のA/Bテストを終えて、使う写真を決める", ""},
 
 		{"inventory.InventoryService/ListStocks", Read, "在庫の一覧", ""},
 		{"inventory.InventoryService/BatchGetAvailability", Read, "販売できる数", ""},
