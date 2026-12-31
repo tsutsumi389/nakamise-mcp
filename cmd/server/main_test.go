@@ -239,7 +239,7 @@ func TestConnectAndUse(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := names(t, s); len(got) != 54 || !slices.Contains(got, "close_shop") {
+	if got := names(t, s); len(got) != 55 || !slices.Contains(got, "close_shop") {
 		t.Errorf("道具 = %d %v", len(got), got)
 	}
 	if got, _ := call(t, s, "whoami", nil); !strings.Contains(got, `"shop_ids":["s1"]`) {

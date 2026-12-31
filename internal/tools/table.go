@@ -39,6 +39,7 @@ var catalog = map[Kind][]entry{
 		{"seller.SellerService/ListMyShops", Read, "自分の店舗の一覧", "ほかの操作に要る shop_id は、ここで調べます。"},
 		{"seller.SellerService/ApplyShop", Write, "出店を申し込む", ""},
 		{"seller.SellerService/UpdateShopProfile", Write, "店舗の情報を変える", replaces},
+		{"seller.SellerService/SetShopDesign", Write, "店舗のページの見た目と読み物を変える", replaces + "いまの内容は list_my_shops の design で読めます。お客さまの画面もすぐに変わります。画像は、使う人から渡されたURLか、この店舗の商品の写真だけを使います。"},
 		{"seller.SellerService/SetShippingRule", Write, "送料を決める", replaces},
 		{"seller.SellerService/SetShippingSchedule", Write, "発送までの日数と休業日を決める", replaces},
 		{"seller.SellerService/SuspendShop", Write, "店舗を休止する", ""},
