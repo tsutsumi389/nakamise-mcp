@@ -23,7 +23,7 @@ var unused = map[string]string{
 		analytics.ExperimentService/RecordExperiment
 		catalog.ImageTestService/ListRunningImageTests
 		catalog.FeatureService/ListPublicFeatures catalog.FeatureService/GetPublicFeature
-		search.SearchService/ListRelatedProducts search.SearchService/ListRecommendedProducts search.SearchService/SuggestSearch
+		search.SearchService/ListRelatedProducts search.SearchService/ListRecommendedProducts search.SearchService/SuggestSearch search.SearchService/RecordSearch
 		order.OrderService/GetCart order.OrderService/SetCartItem order.OrderService/PlaceOrder order.OrderService/ResumeOrder
 		order.OrderService/GetOrder order.OrderService/ListOrders order.OrderService/CancelSellerOrder order.OrderService/RequestReturn
 		promotion.PromotionService/ListAvailableCoupons promotion.PromotionService/GetPoints promotion.PromotionService/ListPointEntries
